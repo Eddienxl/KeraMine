@@ -154,5 +154,64 @@ class KeraMinePortalTest extends TestCase
             ->assertRedirect('/pipeline')
             ->assertSessionHas('status');
     }
+
+    public function test_business_mode_is_default_and_switches_cleanly_to_technical_mode(): void
+    {
+        Http::fake(['*' => Http::response(null, 503)]);
+
+        // Default view mode is Business Mode (human-friendly copy for Sales/Warehouse)
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Asisten Distribusi Keramik')
+            ->assertSee('Rekomendasi Paket Bundling')
+            ->assertSee('Keandalan Rekomendasi')
+            ->assertSee('Terverifikasi')
+            ->assertDontSee('5,55e-17');
+
+        // Recommender in Business Mode shows friendly badges + progressive disclosure accordion
+        $this->get('/recommender?trigger_items=DIEGO&item_level=SERI&run=1')
+            ->assertStatus(200)
+            ->assertSee('Lihat detail statistik')
+            ->assertSee('Kekuatan Pasangan');
+
+        // Switching to Technical Mode reveals Data Science / Engineering metrics
+        $this->get('/?view_mode=technical')
+            ->assertStatus(200)
+            ->assertSee('Multi-Level SOTA ARM')
+            ->assertSee('Paritas Engine')
+            ->assertSee('5,55e-17')
+            ->assertSee('Analysis Lab');
+
+        // Session persists Technical Mode across pages (e.g., Rules Explorer shows Fisher/BH column)
+        $this->get('/rules?basket_type=store_month&item_level=SERI&fdr_only=1')
+            ->assertStatus(200)
+            ->assertSee('p-Fisher / q-BH');
+
+        // Switching back to Business Mode hides raw Fisher/BH columns on Rules page
+        $this->get('/rules?view_mode=business&basket_type=store_month&item_level=SERI&fdr_only=1')
+            ->assertStatus(200)
+            ->assertSee('Daftar Pola Pembelian Keramik')
+            ->assertDontSee('p-Fisher / q-BH');
+    }
+
+    public function test_sales_role_hides_pipeline_n8n_menu_while_admin_sees_it(): void
+    {
+        Http::fake(['*' => Http::response(null, 503)]);
+
+        $dian = User::query()->where('email', 'dian@keramine.id')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@keramine.id')->firstOrFail();
+
+        // Sales user (DIAN) should NOT see Pipeline n8n link in navbar/home/footer
+        $this->actingAs($dian)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertDontSee('Pipeline n8n');
+
+        // Admin user SHOULD see Pipeline n8n link
+        $this->actingAs($admin)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('Pipeline n8n');
+    }
 }
 

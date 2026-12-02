@@ -67,12 +67,16 @@
 <body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0F1117] dark:text-[#E6E8EE] transition-colors duration-200 antialiased">
 @php
     $currLocale = app()->getLocale();
+    $isTech = (bool) ($isTechnicalMode ?? false);
+    $isSales = (bool) ($isSalesUser ?? false);
+    $showPipelineMenu = ! $isSales;
+    $showLabMenu = ! $isSales || $isTech;
     $labUrl = config('keramine.streamlit_url');
     $n8nUrl = config('keramine.n8n_url');
 @endphp
 
     <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-[#2A2F3E] bg-white/90 dark:bg-[#131620]/90 backdrop-blur-md no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5">
             <!-- Brand -->
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
@@ -80,7 +84,9 @@
                 </div>
                 <div class="leading-tight whitespace-nowrap">
                     <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">{{ __('keramine.app_name') }}</span>
-                    <span class="hidden xl:block text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-cyan-400">Multi-Level SOTA ARM</span>
+                    <span class="hidden xl:block text-[10px] {{ $isTech ? 'font-mono uppercase tracking-wider' : 'font-medium' }} text-indigo-600 dark:text-cyan-400">
+                        {{ $isTech ? __('keramine.mode.technical_sub') : __('keramine.mode.business_sub') }}
+                    </span>
                 </div>
             </a>
 
@@ -100,31 +106,46 @@
                 </a>
                 <a href="{{ route('rules') }}" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 transition {{ request()->routeIs('rules*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1F2433]' }}">
                     <x-icon name="network" class="w-3.5 h-3.5 shrink-0" />
-                    <span>{{ __('keramine.nav.rules') }}</span>
+                    <span>{{ $isTech ? __('keramine.nav.rules') : __('keramine.nav.rules_biz') }}</span>
                 </a>
                 <a href="{{ route('history') }}" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 transition {{ request()->routeIs('history*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1F2433]' }}">
                     <x-icon name="clock" class="w-3.5 h-3.5 shrink-0" />
                     <span>{{ __('keramine.nav.history') }}</span>
                 </a>
-                <a href="{{ route('pipeline') }}" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 transition {{ request()->routeIs('pipeline*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1F2433]' }}">
-                    <x-icon name="activity" class="w-3.5 h-3.5 shrink-0" />
-                    <span>{{ __('keramine.nav.pipeline') }}</span>
-                </a>
-                <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 text-indigo-600 dark:text-cyan-300 hover:bg-indigo-50 dark:hover:bg-cyan-950/40 font-semibold transition">
-                    <x-icon name="chart" class="w-3.5 h-3.5 shrink-0" />
-                    <span>{{ __('keramine.nav.lab') }}</span>
-                    <x-icon name="external" class="w-3 h-3 shrink-0 opacity-75" />
-                </a>
+                @if($showPipelineMenu)
+                    <a href="{{ route('pipeline') }}" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 transition {{ request()->routeIs('pipeline*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1F2433]' }}">
+                        <x-icon name="activity" class="w-3.5 h-3.5 shrink-0" />
+                        <span>{{ __('keramine.nav.pipeline') }}</span>
+                    </a>
+                @endif
+                @if($showLabMenu && $isTech)
+                    <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg whitespace-nowrap shrink-0 text-indigo-600 dark:text-cyan-300 hover:bg-indigo-50 dark:hover:bg-cyan-950/40 font-semibold transition">
+                        <x-icon name="chart" class="w-3.5 h-3.5 shrink-0" />
+                        <span>{{ __('keramine.nav.lab') }}</span>
+                        <x-icon name="external" class="w-3 h-3 shrink-0 opacity-75" />
+                    </a>
+                @endif
             </nav>
 
             <!-- Right Controls -->
-            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
-                <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] p-0.5 bg-slate-100 dark:bg-[#0F1117] text-xs font-mono font-bold">
-                    <a href="{{ request()->fullUrlWithQuery(['lang' => 'id']) }}" class="px-2 py-1 rounded-md transition {{ $currLocale === 'id' ? 'bg-white dark:bg-[#1A1D27] text-indigo-600 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">ID</a>
-                    <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="px-2 py-1 rounded-md transition {{ $currLocale === 'en' ? 'bg-white dark:bg-[#1A1D27] text-indigo-600 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">EN</a>
+            <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                <!-- Business / Technical View Switcher -->
+                <div title="{{ __('keramine.mode.tooltip') }}" class="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] p-0.5 bg-slate-100 dark:bg-[#0F1117] text-[11px] font-semibold">
+                    <a href="{{ request()->fullUrlWithQuery(['view_mode' => 'business']) }}" class="px-2 py-1 rounded-md transition {{ ! $isTech ? 'bg-white dark:bg-[#1A1D27] text-emerald-700 dark:text-emerald-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+                        {{ __('keramine.mode.business') }}
+                    </a>
+                    <a href="{{ request()->fullUrlWithQuery(['view_mode' => 'technical']) }}" class="px-2 py-1 rounded-md transition {{ $isTech ? 'bg-white dark:bg-[#1A1D27] text-indigo-600 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+                        {{ __('keramine.mode.technical') }}
+                    </a>
                 </div>
 
-                <button type="button" onclick="toggleKeraMineTheme()" aria-label="Toggle color theme" title="Light Mode (Opsi C) / Dark Mode (Opsi B)" class="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] bg-slate-100 dark:bg-[#1A1D27] text-slate-700 dark:text-cyan-300 hover:bg-slate-200 dark:hover:bg-[#222634] transition shrink-0">
+                <!-- Language Switcher -->
+                <div class="hidden sm:inline-flex items-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] p-0.5 bg-slate-100 dark:bg-[#0F1117] text-[11px] font-mono font-bold">
+                    <a href="{{ request()->fullUrlWithQuery(['lang' => 'id']) }}" class="px-1.5 py-1 rounded-md transition {{ $currLocale === 'id' ? 'bg-white dark:bg-[#1A1D27] text-indigo-600 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">ID</a>
+                    <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="px-1.5 py-1 rounded-md transition {{ $currLocale === 'en' ? 'bg-white dark:bg-[#1A1D27] text-indigo-600 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">EN</a>
+                </div>
+
+                <button type="button" onclick="toggleKeraMineTheme()" aria-label="Toggle color theme" title="Mode Terang / Mode Gelap" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] bg-slate-100 dark:bg-[#1A1D27] text-slate-700 dark:text-cyan-300 hover:bg-slate-200 dark:hover:bg-[#222634] transition shrink-0">
                     <span class="dark:hidden"><x-icon name="moon" class="w-4 h-4" /></span>
                     <span class="hidden dark:inline"><x-icon name="sun" class="w-4 h-4" /></span>
                 </button>
@@ -132,18 +153,18 @@
                 @auth
                     <form action="{{ route('logout') }}" method="POST" class="hidden sm:inline shrink-0">
                         @csrf
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800 whitespace-nowrap hover:opacity-90 transition">
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800 whitespace-nowrap hover:opacity-90 transition">
                             <span>{{ __('keramine.nav.logout') }}</span>
                             <span class="font-mono text-[10px] opacity-80">({{ auth()->user()->pof_name ?? auth()->user()->role }})</span>
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-500 dark:hover:bg-indigo-400 whitespace-nowrap transition">
+                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-indigo-500 dark:hover:bg-indigo-400 whitespace-nowrap transition">
                         {{ __('keramine.nav.login') }}
                     </a>
                 @endauth
 
-                <button type="button" onclick="toggleMobileMenu()" aria-label="Open menu" class="lg:hidden w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#222634] transition">
+                <button type="button" onclick="toggleMobileMenu()" aria-label="Open menu" class="lg:hidden w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#2A2F3E] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#222634] transition">
                     <x-icon name="menu" class="w-5 h-5" />
                 </button>
             </div>
@@ -154,10 +175,14 @@
             <a href="{{ route('home') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('home') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="home" class="w-4 h-4" /> {{ __('keramine.nav.home') }}</a>
             <a href="{{ route('recommender') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('recommender*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="sparkles" class="w-4 h-4" /> {{ __('keramine.nav.recommender') }}</a>
             <a href="{{ route('stores') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('stores*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="store" class="w-4 h-4" /> {{ __('keramine.nav.stores') }}</a>
-            <a href="{{ route('rules') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('rules*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="network" class="w-4 h-4" /> {{ __('keramine.nav.rules') }}</a>
+            <a href="{{ route('rules') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('rules*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="network" class="w-4 h-4" /> {{ $isTech ? __('keramine.nav.rules') : __('keramine.nav.rules_biz') }}</a>
             <a href="{{ route('history') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('history*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="clock" class="w-4 h-4" /> {{ __('keramine.nav.history') }}</a>
-            <a href="{{ route('pipeline') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('pipeline*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="activity" class="w-4 h-4" /> {{ __('keramine.nav.pipeline') }}</a>
-            <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="flex items-center gap-2 px-3 py-2 rounded-lg text-indigo-600 dark:text-cyan-300"><x-icon name="chart" class="w-4 h-4" /> {{ __('keramine.nav.lab') }}</a>
+            @if($showPipelineMenu)
+                <a href="{{ route('pipeline') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('pipeline*') ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200' }}"><x-icon name="activity" class="w-4 h-4" /> {{ __('keramine.nav.pipeline') }}</a>
+            @endif
+            @if($showLabMenu && $isTech)
+                <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="flex items-center gap-2 px-3 py-2 rounded-lg text-indigo-600 dark:text-cyan-300"><x-icon name="chart" class="w-4 h-4" /> {{ __('keramine.nav.lab') }}</a>
+            @endif
             @auth
                 <form action="{{ route('logout') }}" method="POST" class="pt-2">
                     @csrf
@@ -193,24 +218,37 @@
 
     <footer class="border-t border-slate-200 dark:border-[#2A2F3E] bg-white/60 dark:bg-[#131620]/60 py-6 mt-12 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div>
-                <span class="font-semibold text-slate-700 dark:text-slate-200">{{ __('keramine.app_name') }}</span> — Multi-Level SOTA Association Rule Mining · UAS Data Mining · Teknik Informatika UIN Suska Riau
-            </div>
-            <div class="flex flex-wrap items-center gap-4">
-                <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
-                    Streamlit Lab (:8501) <x-icon name="external" class="w-3 h-3" />
-                </a>
-                <a href="{{ $n8nUrl }}" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
-                    n8n Automation (:5678) <x-icon name="external" class="w-3 h-3" />
-                </a>
-                <a href="{{ config('keramine.fastapi_url') }}/docs" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
-                    FastAPI Docs (:8001) <x-icon name="external" class="w-3 h-3" />
-                </a>
-            </div>
+            @if($isTech)
+                <div>
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">{{ __('keramine.app_name') }}</span> — Multi-Level SOTA Association Rule Mining · UAS Data Mining · Teknik Informatika UIN Suska Riau
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="{{ $labUrl }}" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
+                        Streamlit Lab (:8501) <x-icon name="external" class="w-3 h-3" />
+                    </a>
+                    @if($showPipelineMenu)
+                        <a href="{{ $n8nUrl }}" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
+                            n8n Automation (:5678) <x-icon name="external" class="w-3 h-3" />
+                        </a>
+                    @endif
+                    <a href="{{ config('keramine.fastapi_url') }}/docs" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-cyan-300 inline-flex items-center gap-1">
+                        FastAPI Docs (:8001) <x-icon name="external" class="w-3 h-3" />
+                    </a>
+                </div>
+            @else
+                <div>
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">{{ __('keramine.app_name') }}</span> — Portal Rekomendasi Paket Bundling &amp; Pengadaan Stok Keramik B2B
+                </div>
+                <div class="flex items-center gap-3">
+                    <span>Tampilan Ramah Bisnis</span>
+                    <a href="{{ request()->fullUrlWithQuery(['view_mode' => 'technical']) }}" class="text-indigo-600 dark:text-cyan-300 hover:underline font-medium">
+                        Buka Mode Teknis →
+                    </a>
+                </div>
+            @endif
         </div>
     </footer>
 
     @stack('scripts')
 </body>
 </html>
-

@@ -2,6 +2,9 @@
 @section('title', __('keramine.nav.stores'))
 
 @section('content')
+@php
+    $isTech = (bool) ($isTechnicalMode ?? false);
+@endphp
 <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -9,11 +12,15 @@
             <div class="flex items-center gap-2">
                 <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Profil 237 Toko B2B & Katalog Keramik</h1>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase {{ $storesSource === 'supabase_rest' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300' }}">
-                    {{ $storesSource === 'supabase_rest' ? __('keramine.common.source_live_supa') : __('keramine.common.source_fallback') }}
+                    {{ $storesSource === 'supabase_rest' ? ($isTech ? __('keramine.common.source_live_supa') : __('keramine.common.source_live_biz')) : ($isTech ? __('keramine.common.source_fallback') : __('keramine.common.source_fallback_biz')) }}
                 </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Segmentasi Sales POF ({{ implode(', ', $allPofs) }}) serta agregasi volume seri, merek, dan ukuran keramik.
+                @if($isTech)
+                    Segmentasi Sales POF ({{ implode(', ', $allPofs) }}) serta agregasi volume seri, merek, dan ukuran keramik.
+                @else
+                    Daftar lengkap toko pelanggan per Sales ({{ implode(', ', $allPofs) }}) beserta riwayat volume pesanan seri, merek, dan ukuran keramik.
+                @endif
             </p>
         </div>
 
@@ -50,20 +57,20 @@
                 <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Urutkan</label>
                 <select name="sort" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A2F3E] bg-white dark:bg-[#0F1117] text-xs">
                     <option value="qty_desc" {{ request('sort') === 'qty_desc' ? 'selected' : '' }}>Total DUS</option>
-                    <option value="tx_desc" {{ request('sort') === 'tx_desc' ? 'selected' : '' }}>Frekuensi Tx</option>
-                    <option value="baskets_desc" {{ request('sort') === 'baskets_desc' ? 'selected' : '' }}>Keranjang Bulan</option>
+                    <option value="tx_desc" {{ request('sort') === 'tx_desc' ? 'selected' : '' }}>{{ $isTech ? 'Frekuensi Tx' : 'Frekuensi Order' }}</option>
+                    <option value="baskets_desc" {{ request('sort') === 'baskets_desc' ? 'selected' : '' }}>{{ $isTech ? 'Keranjang Bulan' : 'Bulan Aktif' }}</option>
                     <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Nama A–Z</option>
                 </select>
             </div>
         @else
             <div class="md:col-span-5">
-                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Level Hierarki Item</label>
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">{{ $isTech ? 'Level Hierarki Item' : 'Kelompok Produk' }}</label>
                 <select name="level" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A2F3E] bg-white dark:bg-[#0F1117] text-xs">
-                    <option value="SERI" {{ $catalogLevel === 'SERI' ? 'selected' : '' }}>SERI (220 seri desain keramik)</option>
-                    <option value="MERK" {{ $catalogLevel === 'MERK' ? 'selected' : '' }}>MERK (PICASSO, KIA, UNO, PLATINUM, ...)</option>
-                    <option value="UKURAN" {{ $catalogLevel === 'UKURAN' ? 'selected' : '' }}>UKURAN (40X40, 25X40, 50X50, ...)</option>
-                    <option value="MERK_UKURAN" {{ $catalogLevel === 'MERK_UKURAN' ? 'selected' : '' }}>MERK_UKURAN</option>
-                    <option value="NAMABARA" {{ $catalogLevel === 'NAMABARA' ? 'selected' : '' }}>NAMABARA (438 SKU penuh)</option>
+                    <option value="SERI" {{ $catalogLevel === 'SERI' ? 'selected' : '' }}>{{ $isTech ? 'SERI (220 seri desain keramik)' : 'Seri Desain Keramik (220 seri)' }}</option>
+                    <option value="MERK" {{ $catalogLevel === 'MERK' ? 'selected' : '' }}>{{ $isTech ? 'MERK (PICASSO, KIA, UNO, PLATINUM, ...)' : 'Merek Keramik (PICASSO, KIA, UNO, ...)' }}</option>
+                    <option value="UKURAN" {{ $catalogLevel === 'UKURAN' ? 'selected' : '' }}>{{ $isTech ? 'UKURAN (40X40, 25X40, 50X50, ...)' : 'Ukuran Keramik (40X40, 25X40, 50X50, ...)' }}</option>
+                    <option value="MERK_UKURAN" {{ $catalogLevel === 'MERK_UKURAN' ? 'selected' : '' }}>{{ $isTech ? 'MERK_UKURAN' : 'Kombinasi Merek & Ukuran' }}</option>
+                    <option value="NAMABARA" {{ $catalogLevel === 'NAMABARA' ? 'selected' : '' }}>{{ $isTech ? 'NAMABARA (438 SKU penuh)' : 'Nama Produk Lengkap (438 produk)' }}</option>
                 </select>
             </div>
         @endif
@@ -152,11 +159,11 @@
                                 <div class="font-mono-num font-bold text-xs text-slate-900 dark:text-white">{{ number_format($store['total_qty_dus'] ?? 0) }}</div>
                             </div>
                             <div>
-                                <div class="text-[10px] text-slate-400">Keranjang Bln</div>
+                                <div class="text-[10px] text-slate-400">{{ $isTech ? 'Keranjang Bln' : 'Bulan Aktif' }}</div>
                                 <div class="font-mono-num font-bold text-xs text-slate-900 dark:text-white">{{ $store['total_baskets_month'] ?? 0 }}</div>
                             </div>
                             <div>
-                                <div class="text-[10px] text-slate-400">SKU Unik</div>
+                                <div class="text-[10px] text-slate-400">{{ $isTech ? 'SKU Unik' : 'Produk Unik' }}</div>
                                 <div class="font-mono-num font-bold text-xs text-slate-900 dark:text-white">{{ $store['total_unique_skus'] ?? 0 }}</div>
                             </div>
                         </div>
@@ -190,7 +197,7 @@
                             <th class="px-4 py-3">Item ({{ $catalogLevel }})</th>
                             <th class="px-4 py-3">Sampel Merek & Ukuran</th>
                             <th class="px-4 py-3 text-right">Volume (DUS)</th>
-                            <th class="px-4 py-3 text-right">Baris Tx</th>
+                            <th class="px-4 py-3 text-right">{{ $isTech ? 'Baris Tx' : 'Jumlah Order' }}</th>
                             <th class="px-4 py-3 text-right">Jangkauan Toko</th>
                             <th class="px-4 py-3 text-right">Aksi</th>
                         </tr>
