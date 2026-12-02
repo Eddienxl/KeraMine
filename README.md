@@ -38,18 +38,6 @@ It combines a full real-time hybrid architecture across five integrated layers:
 
 ---
 
-## Supabase Keep-Alive (GitHub Actions)
-
-To prevent Supabase Cloud Free Tier from pausing after 7 days of inactivity, this repository includes [`.github/workflows/supabase-keep-alive.yml`](.github/workflows/supabase-keep-alive.yml), scheduled every 3 days (`0 0 */3 * *`) plus manual `workflow_dispatch`.
-
-After cloning/pushing to GitHub, add these two secrets under **Settings → Secrets and variables → Actions → Repository secrets**:
-- `SUPABASE_URL`: `https://<your-project-ref>.supabase.co`
-- `SUPABASE_PUBLISHABLE_KEY`: your client-safe Supabase publishable/anon key (`sb_publishable_...`)
-
-Then open the **Actions** tab and run **Supabase Keep-Alive (Anti-Pause 7 Days)** once to verify `HTTP 200`.
-
----
-
 ## Quick Start (Local Installation)
 
 ### 1. Clone & Configure Environment
@@ -97,7 +85,7 @@ py -m streamlit run app.py --server.port 8501
 npx --yes n8n import:workflow --input=n8n/keramine_realtime_pipeline.json
 npx --yes n8n start
 ```
-> Windows shortcut: after completing `.env` and `composer install` / `pip install`, double-click [`start_keramine_demo.bat`](start_keramine_demo.bat) (see [`README_DEMO_UAS.md`](README_DEMO_UAS.md)).
+> Windows shortcut: after completing `.env` and `composer install` / `pip install`, double-click [`start_keramine_demo.bat`](start_keramine_demo.bat).
 
 ---
 
@@ -130,10 +118,7 @@ KeraMine/
 ├── notebooks/                         # Google Colab 01 (Cleaning & Basket Eng.) & 02 (SOTA ARM Validation)
 ├── data/clean/                        # Clean CSV/JSON artifacts, store profiles (237), rules (784) & arm_fixture.json
 ├── assets/                            # Colab analytical charts (figures/) & UI captures (screenshots/)
-├── Master_Dokumentasi_ADAMIN_KeraMine/# Full PRD, Design System, Architecture, Agents & Pipeline specs (01-08)
-├── Laporan_UAS_ADAMIN_KeraMine.html   # Complete academic UAS report (Bab 1-5 + Tabel 4.1-4.7 + Gambar 4.1-4.7)
 ├── start_keramine_demo.bat            # 1-Click Windows full-stack demo launcher
-├── README_DEMO_UAS.md                 # UAS presentation & walkthrough guide
 └── LICENSE                            # MIT License + academic dataset notice
 ```
 
