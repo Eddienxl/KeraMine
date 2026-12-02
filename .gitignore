@@ -8,7 +8,6 @@ desktop.ini
 .vscode/
 .idea/
 .zed/
-.agents/
 
 # Secrets & Environment Files (NEVER commit real keys)
 .env
@@ -61,21 +60,3 @@ keramine-laravel/storage/framework/sessions/*
 keramine-laravel/storage/framework/views/*
 !keramine-laravel/storage/framework/views/.gitignore
 keramine-laravel/bootstrap/cache/*.php
-
-# Coursework Textbook & Lecture Notes (non-project reference folder)
-North Association Rule/
-
-# Internal Coursework, Reports, Slides & AI Agent Docs (keep local only)
-README_DEMO_UAS.md
-Laporan_UAS_ADAMIN_KeraMine.html
-Laporan_UAS_ADAMIN_KeraMine.docx
-Laporan_UAS_ADAMIN_KeraMine.pdf
-KeraMine_UAS_ADAMIN.pptx.pdf
-Naskah_Presentasi_Fadli_KeraMine.md
-ceperlan,+JIUP.8.3+-+September+2023+-+513-520+-+34442-79370-1-ED.pdf
-Master_Dokumentasi_ADAMIN_KeraMine/
-keramine-laravel/AGENTS.md
-keramine-laravel/CLAUDE.md
-assets/figures/logo_uin_suska.png
-assets/figures/diagram_crisp_dm.png
-assets/figures/diagram_arsitektur_keramine.png
